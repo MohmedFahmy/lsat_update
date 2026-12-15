@@ -1,19 +1,25 @@
+require('dotenv').config();
 const { MongoClient } = require('mongodb');
 
-const url = 'mongodb+srv://mohammedfahmy130:tantaStation123@tantatrainstationdb.lhva22i.mongodb.net/?retryWrites=true&w=majority&appName=tantaTrainStationDB';
-const dbName = 'tantaStation';
-const client = new MongoClient(url, {
-    useNewUrlParser: true,
-  useUnifiedTopology: true,
-  ssl: true,
-});
+// The connection string is never written in the code: it comes from the environment.
+const url = process.env.MONGO_URI;
+const dbName = process.env.DB_NAME || 'tantaStation';
+
+if (!url) {
+  throw new Error(
+    'MONGO_URI is not set. Copy .env.example to .env and put your MongoDB connection string there.'
+  );
+}
+
+const client = new MongoClient(url, { ssl: true });
 
 async function connectDB() {
   await client.connect();
-  console.log("✅ Connected to MongoDB Successfully");
+  console.log('✅ Connected to MongoDB Successfully');
   return client.db(dbName);
 }
 
 module.exports = {
-  connectDB
+  connectDB,
+  dbName
 };

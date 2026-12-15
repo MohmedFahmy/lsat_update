@@ -9,3 +9,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Set the real connection string in the Render dashboard (Environment tab).
+      # It is marked sync: false so it is never written to this file.
+      - key: MONGO_URI
+        sync: false
+      - key: DB_NAME
+        value: tantaStation
