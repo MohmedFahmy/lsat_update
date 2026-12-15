@@ -4,16 +4,27 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "run": "nodemon index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "nodemon index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "seed": "node scripts/insertSampleData.js",
+    "seed:tickets": "node scripts/insertTickets.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "nodejs",
+    "express",
+    "mongodb",
+    "rest-api",
+    "graduation-project"
+  ],
+  "author": "Mohamed Fahmy",
   "license": "ISC",
-  "description": "",
+  "description": "Backend API for the Smart Train Booking graduation project: trains, offers and seat bookings on MongoDB.",
   "dependencies": {
+    "dotenv": "^17.2.3",
     "express": "^5.1.0",
-    "mongodb": "^6.16.0",
+    "mongodb": "^6.16.0"
+  },
+  "devDependencies": {
     "nodemon": "^3.1.10"
   }
 }
