@@ -6,7 +6,7 @@ module.exports = {
       arrival: String,
       price: Number,
       time: String,
-      classType: String,
+      trainClass: String,
       date: String,
       offer: Boolean,
     }

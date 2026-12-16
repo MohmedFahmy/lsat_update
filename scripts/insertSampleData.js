@@ -1,7 +1,13 @@
+require('dotenv').config();
 const { MongoClient } = require('mongodb');
 
-const uri = 'mongodb+srv://mohammedfahmy130:tantaStation123@tantatrainstationdb.lhva22i.mongodb.net/?retryWrites=true&w=majority&appName=tantaTrainStationDB';
-const dbName = 'tantaStation';
+const uri = process.env.MONGO_URI;
+const dbName = process.env.DB_NAME || 'tantaStation';
+
+if (!uri) {
+  console.error('MONGO_URI is not set. Copy .env.example to .env and put your connection string there.');
+  process.exit(1);
+}
 
 async function insertSampleData() {
   const client = new MongoClient(uri);
@@ -33,12 +39,13 @@ async function insertSampleData() {
     const ticketInsertResult = await db.collection('tickets').insertMany(ticketsData);
     console.log('✅ Inserted tickets');
 
-    const insertedTicketIds = Object.values(ticketInsertResult.insertedIds);
+    // ticketId is stored as a string, the same way POST /bookings stores it.
+    const insertedTicketIds = Object.values(ticketInsertResult.insertedIds).map((id) => id.toString());
 
     const offersData = [
       {
         ticketId: insertedTicketIds[1],
-        discount: 10
+        discountPercentage: 10
       }
     ];
     await db.collection('offers').insertMany(offersData);
@@ -58,7 +65,8 @@ async function insertSampleData() {
     console.log('✅ Inserted bookings');
 
   } catch (err) {
-    console.error('❌ Error inserting data:', err);
+    console.error('❌ Error inserting data:', err.message);
+    process.exitCode = 1;
   } finally {
     await client.close();
   }

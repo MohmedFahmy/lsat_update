@@ -1,44 +1,49 @@
-const {connectDB} = require('../config/db');
+const { connectDB } = require('../config/db');
 const { collection } = require('../models/ticketModel');
 const { ObjectId } = require('mongodb');
 
-exports.getAllTickets = async (req, res) => {
-  const db = await connectDB();
-  const tickets = await db.collection(collection).find().toArray();
-  res.json(tickets);
+// GET /tickets
+exports.getAllTickets = async (req, res, next) => {
+  try {
+    const db = await connectDB();
+    const tickets = await db.collection(collection).find().toArray();
+    res.json(tickets);
+  } catch (error) {
+    next(error);
+  }
 };
 
-exports.searchTickets = async (req, res) => {
-    const { departure, arrival } = req.query;
-    
-    // التأكد من أن المعاملات موجودة
-    if (!departure || !arrival) {
-      return res.status(400).json({ message: "Both departure and arrival stations are required." });
+// GET /tickets/search?departure=...&arrival=...
+exports.searchTickets = async (req, res, next) => {
+  const { departure, arrival } = req.query;
+
+  if (!departure || !arrival) {
+    return res.status(400).json({ message: 'Both departure and arrival stations are required.' });
+  }
+
+  try {
+    const db = await connectDB();
+    const tickets = await db
+      .collection(collection)
+      .find({ departure: departure, arrival: arrival })
+      .toArray();
+
+    if (tickets.length === 0) {
+      return res.status(404).json({ message: 'No tickets found for the provided stations.' });
     }
-  
-    try {
-      const db = await connectDB();
-      const tickets = await db.collection(collection) // تأكد من استخدام اسم الـ collection الصحيح
-        .find({ departure: departure, arrival: arrival })
-        .toArray();
-      
-      // التحقق من وجود تذاكر تم العثور عليها
-      if (tickets.length === 0) {
-        return res.status(404).json({ message: "No tickets found for the provided stations." });
-      }
-  
-      res.json(tickets);
-    } catch (err) {
-      res.status(500).json({ message: "Error while searching for tickets", error: err.message });
-    }
-  };
-  
-exports.getTicketById = async (req, res) => {
+
+    res.json(tickets);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /tickets/:id
+exports.getTicketById = async (req, res, next) => {
   const { id } = req.params;
 
-
   if (!ObjectId.isValid(id)) {
-    return res.status(400).json({ message: "Invalid ticket ID." });
+    return res.status(400).json({ message: 'Invalid ticket ID.' });
   }
 
   try {
@@ -46,11 +51,11 @@ exports.getTicketById = async (req, res) => {
     const ticket = await db.collection(collection).findOne({ _id: new ObjectId(id) });
 
     if (!ticket) {
-      return res.status(404).json({ message: "Ticket not found." });
+      return res.status(404).json({ message: 'Ticket not found.' });
     }
 
     res.json(ticket);
-  } catch (err) {
-    res.status(500).json({ message: "Error fetching ticket", error: err.message });
+  } catch (error) {
+    next(error);
   }
 };
